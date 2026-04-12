@@ -1,0 +1,15 @@
+# 核心深度学习库 (建议根据你的 CUDA 版本去 PyTorch 官网获取安装命令)
+torch>=2.0.0
+torchvision>=0.15.0
+
+# 图像处理与矩阵运算
+numpy
+opencv-python
+Pillow
+
+# 辅助工具
+PyYAML       # 解析 configs 文件夹中的 .yaml
+tqdm         # 训练进度条
+einops       # Restormer 架构中常用的张量操作神器
+matplotlib   # 可视化 vis_maps.py 可能需要
+tensorboard  # 或 wandb，用于记录训练日志

@@ -1,0 +1,36 @@
+BRR-MEF/
+├── configs/
+│   ├── train_brr_mef.yaml
+│   └── test_brr_mef.yaml
+├── datasets/
+│   ├── mef_dataset.py
+│   ├── transforms.py
+│   └── collate_fn.py
+├── models/
+│   ├── backbones/
+│   │   ├── restormer_blocks.py
+│   │   └── shared_restormer_encoder.py
+│   ├── modules/
+│   │   ├── soft_reference.py
+│   │   ├── nspd.py
+│   │   ├── motion_structure_head.py
+│   │   ├── blur_probability_head.py
+│   │   ├── exposure_quality_head.py
+│   │   ├── blur_aware_decoder.py
+│   │   └── highpass_prior.py
+│   └── brr_mef.py
+├── losses/
+│   ├── reconstruction_loss.py
+│   ├── structure_loss.py
+│   ├── exposure_loss.py
+│   ├── highfreq_loss.py
+│   └── regularization_loss.py
+├── trainers/
+│   ├── train_one_epoch.py
+│   └── validate.py
+├── utils/
+│   ├── metrics.py
+│   ├── vis_maps.py
+│   └── checkpoint.py
+├── train.py
+└── test.py  创建环境和这个文件夹
