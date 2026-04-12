@@ -1,0 +1,19 @@
+
+data:
+  inputs_root: "./data/test"      # 测试输入多曝光序列目录
+  gt_root: "./data/gt_root"       # 如果没有 GT，就改成 null
+  image_size: null                # test 不强制 resize，保持原图尺寸
+  normalize: false                # 和训练保持一致，输入仍然是 [0,1]
+
+model:
+  dim: 24                         # 要和训练时一致
+  num_blocks: [2, 2, 3, 3]        # 要和训练时一致，不能写成 [1,1,1,1]
+  heads: [1, 2, 4, 8]
+  reliability_alpha: 1.0
+  reliability_beta: 1.0
+  reliability_gamma: 1.0
+
+test:
+  checkpoint: "outputs/brr_mef_unsup_v1/epoch_030.pth"   # 无监督版 checkpoint
+  save_dir: "outputs/test_unsup_run"
+  num_workers: 0
