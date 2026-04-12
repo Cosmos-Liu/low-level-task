@@ -1,0 +1,46 @@
+
+swanlab:
+  enable: true                # 是否启用 SwanLab 记录训练曲线
+  project: brr-mef-unsup      # SwanLab 项目名
+  run_name: BRRMEF_unsupervised_v1   # 本次实验名
+  description: True unsupervised dynamic MEF without pseudo target  # 实验说明
+  logdir: swanlog             # SwanLab 本地日志保存目录
+
+data:
+  inputs_root: "./data/inputs_root"   # 训练输入多曝光序列根目录
+  gt_root: './data/gt_root'           # GT 根目录；无监督训练不用它算 loss，只拿来算 PSNR/SSIM
+
+  image_size: [512, 512]      # 训练时统一 resize 到的尺寸；先用 256 跑通，后面可改 320/384
+  random_crop: true          # 是否随机裁剪；当前先关掉，避免额外不稳定
+  hflip_prob: 0.5             # 水平翻转概率，数据增强
+  normalize: false            # 是否做 mean/std 标准化；当前整套 loss 默认输入是 [0,1]，所以保持 false
+
+model:
+  dim: 24                     # 主干网络基础通道数；越大模型越强，但显存也更高
+  num_blocks: [2, 2, 3, 3]    # 各个 stage 的 block 数量
+  heads: [1, 2, 4, 8]         # 各 stage 的注意力头数
+
+  reliability_alpha: 1.0      # 融合权重里 motion-structure 分支的系数
+  reliability_beta: 1.0       # 融合权重里 blur/可靠性分支的系数
+  reliability_gamma: 1.0      # 融合权重里 exposure quality 分支的系数
+
+train:
+  batch_size: 1               # batch size；dynamic MEF 通常显存占用大，先用 1 最稳
+  num_workers: 0              # DataLoader 线程数
+  epochs: 120                 # 总训练轮数；先看前 10~20 epoch 趋势更重要
+  lr: 0.00005                 # 学习率；无监督这版先降到 5e-5，避免 NaN
+  weight_decay: 0.0001        # AdamW 的权重衰减
+  use_amp: false              # 是否启用混合精度；当前无监督版先关掉，避免 MEF-SSIM 数值不稳
+  save_dir: outputs/brr_mef_unsup_v4  # checkpoint 和可视化输出目录
+
+unsup_loss:
+  lambda_mef: 0.6            # MEF-SSIM 损失权重；越大越强调“像一个好的融合图”
+  lambda_grad: 0.1           # 梯度/结构一致性权重；越大越强调边缘和结构
+  lambda_color: 0.8          # 色度一致性权重；当前加大，用来抑制发灰、偏色
+  lambda_exp: 0.2            # 曝光自然性权重；控制亮度分布，但不要太大，否则容易洗平
+  lambda_dark: 0.8           # 防止输出整体比参考更暗的惩罚
+  lambda_sat: 0.5            # 饱和度保持权重；防止“没颜色”“发灰”
+  lambda_rgb: 0.25            # 低频 RGB 一致性权重；直接约束输出颜色场接近 src_ref
+
+  source_tau: 0.2            # 生成 src_ref 时 softmax 的温度；越小越偏向选少数帧，越大越平均
+  blur_ksize: 15              # 低频颜色比较时的模糊核大小；越大越只看整体颜色，不看细节
